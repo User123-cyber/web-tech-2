@@ -1,4 +1,4 @@
-export interface GetStudent {
+export interface GetStudents {
   id: string;
   firstName: string;
   lastName: string;

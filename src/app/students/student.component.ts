@@ -1,46 +1,34 @@
-import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { StudentsService } from '../../services/students/student.service';
-import { GetStudent } from '../../Models/student.model';
+import { GetStudents } from '../../Models/student.model';
+import { RouterModule } from '@angular/router';
 
 @Component({
   selector: 'app-students',
-  standalone: true,
-  imports: [CommonModule, RouterModule],
   templateUrl: './student.component.html',
   styleUrls: ['./student.component.scss'],
+  standalone: true,
+  imports: [CommonModule, RouterModule],
 })
 export class StudentsComponent implements OnInit {
-  students = signal<GetStudent[]>([]);
+  private readonly studentsService = inject(StudentsService);
 
-  constructor(private studentsService: StudentsService) {}
+  public students = signal<GetStudents[]>([]);
 
-  ngOnInit() {
-    this.loadStudents();
+  async ngOnInit(): Promise<void> {
+    await this.loadStudents();
   }
 
-  loadStudents() {
-    this.studentsService.getStudents().subscribe({
-      next: (data: GetStudent[]) => this.students.set(data),
-      error: (err: any) => console.error('Error fetching students', err)
-    });
+  private async loadStudents() {
+    const data = await this.studentsService.getStudents();
+    this.students.set(data);
   }
 
-  deleteStudent(id: string) {
-    this.students.update(students => students.filter(s => s.id !== id));
-    this.studentsService.deleteStudent(id).subscribe({
-      next: () => console.log(`Deleted student ${id}`),
-      error: (err: any) => console.error('Error deleting student', err)
-    });
-  }
-
-  // ---------- Only change: TypeScript-friendly "no students" logic ----------
-  get studentNames(): string[] {
-    const list = this.students();
-    if (list.length === 0) {
-      return ['No students found']; // replaces the @empty logic
-    }
-    return list.map(student => `${student.firstName} ${student.lastName}`);
+  // Delete student
+  public async deleteStudent(studentId: string) {
+    if (!confirm('Are you sure you want to delete this student?')) return;
+    await this.studentsService.deleteStudent(studentId);
+    await this.loadStudents(); // refresh list
   }
 }
