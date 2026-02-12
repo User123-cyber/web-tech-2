@@ -1,31 +1,46 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-
-interface Student {
-  name: string;
-  course: string;
-  year: string;
-}
+import { StudentsService } from '../../services/students/student.service';
+import { GetStudent } from '../../Models/student.model';
 
 @Component({
   selector: 'app-students',
   standalone: true,
   imports: [CommonModule, RouterModule],
   templateUrl: './student.component.html',
-  styleUrls: ['./student.component.scss']
+  styleUrls: ['./student.component.scss'],
 })
-export class StudentsComponent {
-  students: Student[] = [
-    { name: 'James yap', course: 'Computer Science', year: '3rd Year' },
-    { name: 'John mercado', course: 'Information Technology', year: '2nd Year' },
-    { name: 'Maria Santana  ', course: 'Software Engineering', year: '4th Year' },
-     { name: 'ian cenas', course: 'Computer Science', year: '3rd Year' },
-    { name: 'nash alisasis', course: 'Information Technology', year: '2nd Year' },
-    { name: 'Maria mercedes  ', course: 'Software Engineering', year: '4th Year' }
-  ];
+export class StudentsComponent implements OnInit {
+  students = signal<GetStudent[]>([]);
 
-  deleteStudent(index: number) {
-    this.students.splice(index, 1);
+  constructor(private studentsService: StudentsService) {}
+
+  ngOnInit() {
+    this.loadStudents();
+  }
+
+  loadStudents() {
+    this.studentsService.getStudents().subscribe({
+      next: (data: GetStudent[]) => this.students.set(data),
+      error: (err: any) => console.error('Error fetching students', err)
+    });
+  }
+
+  deleteStudent(id: string) {
+    this.students.update(students => students.filter(s => s.id !== id));
+    this.studentsService.deleteStudent(id).subscribe({
+      next: () => console.log(`Deleted student ${id}`),
+      error: (err: any) => console.error('Error deleting student', err)
+    });
+  }
+
+  // ---------- Only change: TypeScript-friendly "no students" logic ----------
+  get studentNames(): string[] {
+    const list = this.students();
+    if (list.length === 0) {
+      return ['No students found']; // replaces the @empty logic
+    }
+    return list.map(student => `${student.firstName} ${student.lastName}`);
   }
 }
