@@ -3,16 +3,19 @@
 </header>
 
 <main class="container">
-  <section class="panel" [formGroup]="form">
+  <form class="panel" [formGroup]="form" (ngSubmit)="createStudent()">
 
     <label>First Name</label>
     <input type="text" formControlName="firstName">
+    <div *ngIf="form.get('firstName')?.invalid && form.get('firstName')?.touched" class="error">Required</div>
 
     <label>Last Name</label>
     <input type="text" formControlName="lastName">
+    <div *ngIf="form.get('lastName')?.invalid && form.get('lastName')?.touched" class="error">Required</div>
 
     <label>Email</label>
     <input type="email" formControlName="email">
+    <div *ngIf="form.get('email')?.invalid && form.get('email')?.touched" class="error">Valid email required</div>
 
     <label>Age</label>
     <input type="number" formControlName="age">
@@ -34,12 +37,17 @@
       <option value="Graduated">Graduated</option>
     </select>
 
+    <!-- show simple validation hint -->
+    <p *ngIf="form.invalid && form.touched" class="error">
+      Please fill out all fields correctly.
+    </p>
+
     <div class="actions">
       <button class="btn" type="button" (click)="back()">Back</button>
-      <button class="btn primary" type="button" (click)="createStudent()">
+      <button class="btn primary" type="submit">
         Add Student
       </button>
     </div>
 
-  </section>
+  </form>
 </main>

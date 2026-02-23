@@ -1,5 +1,25 @@
 # PrelimExam
 
+This project includes a simple mock backend for student data.
+
+## Running the application
+
+1. Start the mock API server:
+   ```bash
+   npm run backend
+   ```
+   - exposes `/students` endpoints on port 3000 with CORS enabled.
+
+2. In a separate terminal, start the Angular app:
+   ```bash
+   npm run start
+   ```
+
+3. Open http://localhost:4200 in your browser.
+
+Modify `src/services/students/student.service.ts` if your real backend uses a different URL.
+
+
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.0.4.
 
 ## Development server

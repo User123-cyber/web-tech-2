@@ -18,8 +18,8 @@ export class CreateStudentComponent {
   private readonly router = inject(Router);
 
 public form = new FormGroup({
-  first_name: new FormControl('', Validators.required),
-  last_name: new FormControl('', Validators.required),
+  firstName: new FormControl('', Validators.required),
+  lastName: new FormControl('', Validators.required),
   email: new FormControl('', [Validators.required, Validators.email]),
   age: new FormControl('', Validators.required),
   course: new FormControl('', Validators.required),
@@ -30,20 +30,22 @@ public form = new FormGroup({
 
 
   public async createStudent(): Promise<void> {
+    console.log('createStudent() called, current form value:', this.form.value);
     if (this.form.invalid) {
-      console.log('Form invalid');
+      console.log('Form invalid', this.form.errors, this.form.value);
+      this.form.markAllAsTouched();
       return;
     }
 
     const payload: CreateStudentPayload = {
-      firstName: this.form.value.first_name ?? '',
-      lastName: this.form.value.last_name ?? '',
+      firstName: this.form.value.firstName ?? '',
+      lastName: this.form.value.lastName ?? '',
       email: this.form.value.email ?? '',
       age: Number(this.form.value.age),
       course: this.form.value.course ?? '',
       year_level: Number(this.form.value.year_level),
       gpa: Number(this.form.value.gpa),
-      enrollment_status: Number(this.form.value.enrollment_status),
+      enrollment_status: this.form.value.enrollment_status ?? '',
     };
 
     try {
@@ -53,6 +55,7 @@ public form = new FormGroup({
       this.router.navigate(['/students']);
     } catch (error) {
       console.error('Error creating student:', error);
+      alert('Unable to create student: ' + (error as any).message);
     }
   }
 

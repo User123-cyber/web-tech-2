@@ -28,7 +28,12 @@ export class StudentsComponent implements OnInit {
   // Delete student
   public async deleteStudent(studentId: string) {
     if (!confirm('Are you sure you want to delete this student?')) return;
-    await this.studentsService.deleteStudent(studentId);
-    await this.loadStudents(); // refresh list
+    try {
+      await this.studentsService.deleteStudent(studentId);
+      await this.loadStudents(); // refresh list
+    } catch (err) {
+      console.error('Failed to delete student', err);
+      alert('Unable to delete student. Check console for details.');
+    }
   }
 }
